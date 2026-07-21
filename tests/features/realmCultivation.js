@@ -415,6 +415,10 @@ module.exports = function register(test, getPage, expect) {
       await page.waitForTimeout(1000);
       if (i % 5 === 4) await handleErrView(page, 'cultivate-fill');
       if (i % 5 === 4) {
+        if (hasUnresolvedErrView()) {
+          console.warn('§3 errview 持续无法关闭，游戏服务端状态异常，终止填满循环');
+          break;
+        }
         const st = await readRealmState(page);
         console.log(`  填满 i=${i+1}: exp=${st.curExp}/${st.maxExp} canBreakUp=${st.canBreakUp}`);
         if (i === 4) await takeScreenshot(page, 'TC-13-filling');
@@ -668,6 +672,12 @@ module.exports = function register(test, getPage, expect) {
 
       await closeAllPopups(page, '');
       await handleErrView(page, `longpress-${round}`);
+      if (hasUnresolvedErrView()) {
+        tribulationFailed = true;
+        tribulationFailMsg = `§5 round=${round} errview 持续无法关闭，游戏服务端状态异常，终止修炼循环`;
+        console.warn(`⚠ [TC-13 异常] ${tribulationFailMsg}`);
+        break;
+      }
       const st = await readRealmState(page);
       console.log(`  round=${round}: level=${st.level}(${st.levelName}) exp=${st.curExp}/${st.maxExp} canBreakUp=${st.canBreakUp}`);
       await takeScreenshot(page, `TC-13-lp-${round}`);
