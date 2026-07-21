@@ -1,0 +1,12 @@
+{
+  "name": "pandora-smoke-test",
+  "version": "1.0.0",
+  "description": "Pandora 游戏冒烟测试",
+  "scripts": {
+    "test": "playwright test && playwright show-report reports/playwright-report --port 0",
+    "test:report": "playwright show-report reports/playwright-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.60.0"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "pandora-minitest",
+  "version": "1.0.0",
+  "description": "Pandora 小游戏云测脚本",
+  "main": "index.js",
+  "scripts": {
+    "test": "node index.js -t ide -p 9421"
+  },
+  "dependencies": {
+    "mini_game_test": "file:./mini_game_test-latest.tgz"
+  }
+}
