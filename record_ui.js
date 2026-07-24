@@ -449,7 +449,8 @@ function generateTestCode(clicks, featureName) {
         lines.push(`      let groot=glist;while(groot?._parent)groot=groot._parent;`);
         lines.push(`      const lhNode=groot?.getChildByPath?.('${VL_INNER}.mainView.loader_home');`);
         lines.push(`      const btn=lhNode?._content2?.getChild?.('${topBtn}');`);
-        lines.push(`      const target=${subPath ? `btn?.getChild?.('${subPath}')??btn` : 'btn?.getChild?.(\\'comTouch\\')??btn'};`);
+        const targetExpr = subPath ? `btn?.getChild?.('${subPath}')??btn` : `btn?.getChild?.('comTouch')??btn`;
+        lines.push(`      const target=${targetExpr};`);
         lines.push(`      if(target)groot.inputProcessor?.simulateClick(target);`);
         lines.push(`    });`);
       } else {

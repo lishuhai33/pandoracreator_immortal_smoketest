@@ -97,10 +97,93 @@ module.exports = function register(test, getPage, expect) {
         }
       }
 
-      // ② 备选：主 groot 中 loader_story GLoader 节点的 _content2.btn_challenge
+      // ② 备选：主 groot 中 loader_story GLoader 节点的 _content2，扫所有子节点
       const ls = groot.getChildByPath?.('launchScene.viewLayer.mainView.loader_story');
-      const btn2 = ls?._content2?.getChild?.('btn_challenge');
-      if (btn2?.visible) { groot.inputProcessor?.simulateClick(btn2); return { ok: true, method: 'loader_story._content2.btn_challenge' }; }
+      if (ls?._content2) {
+        const c2 = ls._content2;
+        // 诊断：打印所有 _content2 子节点信息
+        const c2dbg = [];
+        function getNodeTxt(node, d) {
+          if (!node || d > 4) return '';
+          const t = node.constructor?.name ?? '';
+          let txt = '';
+          if (t.includes('Text') || t.includes('Label')) txt += String(node.text ?? '');
+          for (let i = 0; i < (node.numChildren || 0); i++) txt += getNodeTxt(node.getChildAt(i), d + 1);
+          return txt;
+        }
+        for (let ci = 0; ci < c2.numChildren; ci++) {
+          const child = c2.getChildAt(ci);
+          c2dbg.push({ i: ci, name: child?.name, ctor: child?.constructor?.name, vis: child?.visible, touch: child?.touchable, txt: getNodeTxt(child, 0).slice(0, 30) });
+        }
+
+        // ②-a 精确路径：_content2.combination.btn_challenge（录制确认）
+        const combo = c2.getChild?.('combination');
+        if (combo?.visible) {
+          const btnC = combo.getChild?.('btn_challenge');
+          if (btnC?.visible) {
+            groot.inputProcessor?.simulateClick(btnC);
+            return { ok: true, method: '_content2.combination.btn_challenge', c2dbg };
+          }
+          // combination 内 btn_challenge 在 index 2，按索引兜底
+          const btnByIdx = combo.numChildren > 2 ? combo.getChildAt(2) : null;
+          if (btnByIdx?.visible && btnByIdx.name === 'btn_challenge') {
+            groot.inputProcessor?.simulateClick(btnByIdx);
+            return { ok: true, method: '_content2.combination[2]:btn_challenge', c2dbg };
+          }
+        }
+
+        // ②-b 直接在 _content2 层找 btn_challenge（非 combination 包裹时）
+        const btn2 = c2.getChild?.('btn_challenge');
+        if (btn2?.visible) { groot.inputProcessor?.simulateClick(btn2); return { ok: true, method: 'loader_story._content2.btn_challenge', c2dbg }; }
+
+        // ②-c 其他 GButton/CommonBtn（排除 btn_switch）
+        for (let ci = 0; ci < c2.numChildren; ci++) {
+          const child = c2.getChildAt(ci);
+          if (!child?.visible || child.touchable === false) continue;
+          if (child.name === 'btn_switch') continue; // 换区按钮，跳过
+          const t = child.constructor?.name ?? '';
+          if (t === 'GButton' || t === 'CommonBtn') {
+            groot.inputProcessor?.simulateClick(child);
+            return { ok: true, method: `_content2[${ci}]:GButton:${child.name}`, c2dbg };
+          }
+        }
+        return { ok: false, reason: 'no challenge btn in _content2', c2dbg };
+      }
+
+      // ③ 兜底：扫所有 groot，找任意 btn_challenge 可见的
+      for (const [gname, gr] of gmap) {
+        if (gr === groot) continue; // 主 groot 已在②处理
+        const btn = gr.getChild?.('btn_challenge');
+        if (btn?.visible) {
+          gr.inputProcessor?.simulateClick(btn);
+          return { ok: true, method: `groot:${gname}.btn_challenge` };
+        }
+      }
+
+      // ④ 终极兜底：在主界面区域按文字"挑战"找按钮
+      function findBtnByText(node, txt, d) {
+        if (!node || d > 12) return null;
+        const t = node.constructor?.name ?? '';
+        if ((t === 'GButton' || t === 'CommonBtn') && node.visible) {
+          let nodeText = '';
+          function gt(n, dd) { if (!n || dd > 4) return; const tt = n.constructor?.name ?? ''; if (tt.includes('Text') || tt.includes('Label')) nodeText += String(n.text ?? ''); for (let i = 0; i < (n.numChildren || 0); i++) gt(n.getChildAt(i), dd + 1); }
+          gt(node, 0);
+          if (nodeText.includes(txt)) return node;
+        }
+        for (let i = 0; i < (node.numChildren || 0); i++) { const f = findBtnByText(node.getChildAt(i), txt, d + 1); if (f) return f; }
+        return null;
+      }
+      const mainView = groot.getChildByPath?.('launchScene.viewLayer.mainView');
+      if (mainView) {
+        const btn = findBtnByText(mainView, '挑战', 0);
+        if (btn) { groot.inputProcessor?.simulateClick(btn); return { ok: true, method: 'mainView text:挑战', btnName: btn.name }; }
+      }
+      // 也扫其他 groot 的文字"挑战"
+      for (const [gname, gr] of gmap) {
+        if (gr === groot) continue;
+        const btn = findBtnByText(gr, '挑战', 0);
+        if (btn) { gr.inputProcessor?.simulateClick(btn); return { ok: true, method: `groot:${gname} text:挑战`, btnName: btn.name }; }
+      }
 
       return { ok: false, reason: 'btn_challenge not found', lsGrootFound: !!lsGroot, loaderStoryFound: !!ls, content2Kids: ls?._content2?.numChildren, groots: [...gmap.keys()] };
     });

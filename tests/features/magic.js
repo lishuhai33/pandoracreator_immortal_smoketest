@@ -139,7 +139,29 @@ module.exports = function register(test, getPage, expect) {
           kids: Array.from({ length: Math.min(ch?.numChildren ?? 0, 4) }, (_, j) => ch?.getChildAt(j)?.name) });
       }
 
-      // 优先找 redDot 可见的 cell
+      // 首先按名字"鬼浮屠"查找（防神通换位置误点）
+      function hasMagicName(node, txt, d) {
+        if (!node || d > 8) return false;
+        const t = node.constructor?.name ?? '';
+        if ((t.includes('Text') || t.includes('Label')) && String(node.text ?? '').includes(txt)) return true;
+        for (let ci = 0; ci < (node.numChildren || 0); ci++) { if (hasMagicName(node.getChildAt(ci), txt, d + 1)) return true; }
+        return false;
+      }
+      for (let i = 0; i < (listMagic.numChildren || 0); i++) {
+        const child = listMagic.getChildAt(i);
+        const candidates = child?.name ? [child]
+          : Array.from({ length: child?.numChildren ?? 0 }, (_, j) => child?.getChildAt(j));
+        for (const cell of candidates) {
+          if (!cell) continue;
+          if (hasMagicName(cell, '鬼浮屠', 0)) {
+            let ce = null;
+            try { groot.inputProcessor?.simulateClick(cell); } catch(e) { ce = e.message; }
+            return { ok: true, method: 'name:鬼浮屠', parentIdx: i, cellName: cell.name, dbgKids, clickError: ce };
+          }
+        }
+      }
+
+      // 次优先找 redDot 可见的 cell
       for (let i = 0; i < (listMagic.numChildren || 0); i++) {
         const child = listMagic.getChildAt(i);
         const candidates = child?.name ? [child]
@@ -198,6 +220,27 @@ module.exports = function register(test, getPage, expect) {
     // §5 解锁（btn_lvup）
     console.log('§5 解锁神通...');
     await gc(page, `${PL}.magicUpgrade.btn_lvup`);
+    await page.waitForTimeout(800);
+    // 解锁成功后 btn_equip 会出现；若 btn_lvup 仍为"解锁"状态则说明点错了神通
+    const unlockOk = await page.evaluate((pl) => {
+      function findNode(r,n,d){if(!r||d>14)return null;if(r.name===n)return r;for(const c of(r.children||[])){const f=findNode(c,n,d+1);if(f)return f;}return null;}
+      const glist=findNode(window.cc.director.getScene(),'list',0)?._components?.find(c=>c?.constructor?.name==='ScrollPane')?._owner;
+      let groot=glist;while(groot?._parent)groot=groot._parent;
+      const popup = groot?.getChildByPath?.(pl + '.magicUpgrade');
+      // 弹窗自动关闭 = unlock 动画播完后关闭，视为成功
+      if (!popup?.visible) return { ok: true, via: 'popup auto-closed (unlock succeeded)' };
+      const equip = popup.getChild?.('btn_equip');
+      if (equip?.visible) return { ok: true, via: 'btn_equip visible' };
+      // 兜底：btn_lvup 文字不再是"解锁"也算成功（已激活状态）
+      const lvup = popup.getChild?.('btn_lvup');
+      let lvupTxt = '';
+      function getTxt(n,d){if(!n||d>4)return;const t=n.constructor?.name??'';if(t.includes('Text')||t.includes('Label'))lvupTxt+=String(n.text??'');for(let i=0;i<(n.numChildren||0);i++)getTxt(n.getChildAt(i),d+1);}
+      getTxt(lvup,0);
+      if (lvupTxt && !lvupTxt.includes('解锁')) return { ok: true, via: 'btn_lvup text: ' + lvupTxt };
+      return { ok: false, reason: 'btn_equip not visible, lvupTxt: ' + lvupTxt };
+    }, PL).catch(() => ({ ok: false, reason: 'evaluate error' }));
+    console.log('§5 解锁验证:', JSON.stringify(unlockOk));
+    expect(unlockOk.ok, '§5 神通解锁失败（可能点到了错误神通）: ' + JSON.stringify(unlockOk)).toBe(true);
     await handleErrView(page, 'magic-unlock');
     await takeScreenshot(page, 'TC-19-unlocked');
     console.log('§5 解锁完成');
@@ -207,7 +250,7 @@ module.exports = function register(test, getPage, expect) {
     await closeAllPopups(page);
     await page.waitForTimeout(800);
 
-    // 重新扫描 list_magic，找到刚才解锁的神通（有 redDot 或直接找 cell_3）
+    // 重新扫描 list_magic，按名字"鬼浮屠"精确定位（防位置变动后误点其他神通）
     const reClickResult = await page.evaluate(() => {
       function findNode(r,n,d){if(!r||d>14)return null;if(r.name===n)return r;for(const c of(r.children||[])){const f=findNode(c,n,d+1);if(f)return f;}return null;}
       const glist=findNode(window.cc.director.getScene(),'list',0)?._components?.find(c=>c?.constructor?.name==='ScrollPane')?._owner;
@@ -215,7 +258,30 @@ module.exports = function register(test, getPage, expect) {
       const listMagic = groot?.getChildByPath?.('launchScene.viewLayer.magicOverMain.normal.list_magic');
       if (!listMagic) return { ok: false, reason: 'list_magic not found' };
 
-      // 先找 redDot 可见的 cell（解锁后有升级材料则会亮红点）
+      function hasMagicName(node, txt, d) {
+        if (!node || d > 8) return false;
+        const t = node.constructor?.name ?? '';
+        if ((t.includes('Text') || t.includes('Label')) && String(node.text ?? '').includes(txt)) return true;
+        for (let ci = 0; ci < (node.numChildren || 0); ci++) { if (hasMagicName(node.getChildAt(ci), txt, d + 1)) return true; }
+        return false;
+      }
+
+      // 首选：按名字"鬼浮屠"精确定位
+      for (let i = 0; i < (listMagic.numChildren || 0); i++) {
+        const child = listMagic.getChildAt(i);
+        const candidates = child?.name ? [child]
+          : Array.from({ length: child?.numChildren ?? 0 }, (_, j) => child?.getChildAt(j));
+        for (const cell of candidates) {
+          if (!cell) continue;
+          if (hasMagicName(cell, '鬼浮屠', 0)) {
+            let ce = null;
+            try { groot.inputProcessor?.simulateClick(cell); } catch(e) { ce = e.message; }
+            return { ok: true, method: 'name:鬼浮屠', parentIdx: i, cellName: cell.name, clickError: ce };
+          }
+        }
+      }
+
+      // 次选：redDot 可见的 cell
       for (let i = 0; i < (listMagic.numChildren || 0); i++) {
         const child = listMagic.getChildAt(i);
         const candidates = child?.name ? [child]

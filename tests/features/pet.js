@@ -94,7 +94,7 @@ module.exports = function register(test, getPage, expect) {
 
     const items = ['item_xiancao','item_jinliulu','item_zizhidan','item_petRefresh','item_petBall_1','item_petBall_2','item_petBall_3'];
     for (const tag of items) {
-      const r = await gmAddReward(page, { tag, num: 300, type: 'Item' });
+      const r = await gmAddReward(page, { tag, num: 5000, type: 'Item' });
       console.log(`  ${tag}:`, r.ok);
     }
     await page.waitForTimeout(1500);
