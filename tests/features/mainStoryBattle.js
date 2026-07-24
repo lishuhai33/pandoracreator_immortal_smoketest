@@ -78,9 +78,11 @@ module.exports = function register(test, getPage, expect) {
       [...new Set(keys)].forEach(k => localStorage.setItem(k, '1'));
     });
 
+    // §3-§8 封装为单次战斗循环，连打两次关卡
+    const doBattle = async (round) => {
     // §3 点击主界面「挑战 x-x」按钮打开 storyMain 弹窗
     // loader_story 是独立 FUI groot（rootName='loader_story'），需用 scanGroots 获取
-    console.log('§3 点击主界面挑战按钮...');
+    console.log(`§3 [第${round}次] 点击主界面挑战按钮...`);
     const challengeClickResult = await page.evaluate(() => {
       function scanGroots(){const m=new Map();(function s(r,d){if(!r||d>25)return;for(const c of(r._components||[])){if(c?.constructor?.name==='ScrollPane'){const o=c._owner;let root=o;while(root?._parent)root=root._parent;if(root&&!m.has(root.name??''))m.set(root.name??'',root);}}for(const ch of(r.children||[]))s(ch,d+1);})(window.cc.director.getScene(),0);return m;}
       const gmap = scanGroots();
@@ -382,6 +384,11 @@ module.exports = function register(test, getPage, expect) {
       await gc(page, `${PL}.storyMain.popupFrame.btnClose`);
       await page.waitForTimeout(500);
     }
+
+    }; // end doBattle
+
+    await doBattle(1);
+    await doBattle(2);
 
     // §9 断言已回到主界面（viewLayer 无战斗相关视图可见）
     console.log('§9 检查是否已回到主界面...');

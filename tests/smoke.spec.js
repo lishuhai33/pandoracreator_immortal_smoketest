@@ -218,20 +218,18 @@ test.describe('Immotal 冒烟测试', () => {
   registerTalismanDraw(test, getPage, expect);
   // // TC-11: 神游太虚 — 打开神识升级界面、点击升级、验证升级成功弹窗、返回主界面
   // registerShenyouTaixu(test, getPage, expect);
-  // TC-18: 神通 — GM 添加 → 解锁 → 上阵 → 突破 → 切换炼体 → 返回主界面
-  registerMagic(test, getPage, expect);
   // TC-19: 道侣 — GM 添加 → 解锁 → 上阵 → 传功 → 赠礼 → 突破 → 切磋 → 返回主界面
   registerCompanion(test, getPage, expect);
   // TC-20: 宠物 — GM添加 → 布阵 → 养成(升级+洗髓) → 合宠 → 炼宠 → 重置 → 放生 → 返回
   registerPet(test, getPage, expect);
-  // TC-22: 主线战斗 — 获取当前关卡、开启自动战斗、进入战斗、等结算弹窗、关闭弹窗
-  registerMainStoryBattle(test, getPage, expect);
-  // TC-22: 主线战斗 — 获取当前关卡、开启自动战斗、进入战斗、等结算弹窗、关闭弹窗
+  // TC-11: 主线战斗 — 连打两次关卡（第二次为境界前置）
   registerMainStoryBattle(test, getPage, expect);
   // TC-12: 境界修炼 — 单点修炼填满经验条、渡劫到炼气期、长按修炼升到炼气三层
   registerRealmCultivation(test, getPage, expect);
   // TC-GM-REALM: GM 直接设置境界到 Realm_30（调试高境界用例时取消注释）
   registerGmSetRealm(test, getPage, expect);
+    // TC-18: 神通 — GM 添加 → 解锁 → 上阵 → 突破 → 切换炼体 → 返回主界面
+  registerMagic(test, getPage, expect);
   // TC-13: 法宝锻造与布阵 — 进入法宝视图、触发锻造、收取结果、布阵设置、返回主界面
   registerTalismanForge(test, getPage, expect);
   // TC-14: 玩家改名 — 输入新名、扣钻石费、PlayerFacade model 及弹窗 UI 同步验证
