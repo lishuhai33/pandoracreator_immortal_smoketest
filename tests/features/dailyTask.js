@@ -152,6 +152,48 @@ module.exports = function register(test, getPage, expect) {
     // 有没有可领取奖励都算通过，只要面板正常打开即可
     console.log(`§2 完成，共领取 ${claimCount} 个任务奖励`);
 
+    // §2b 领取宝箱奖励（录制确认：dailyTaskMainPopup.reward1 / reward2 / reward3）
+    console.log('§2b 领取宝箱奖励...');
+    // 先清掉 §2 遗留的 getRewardPopup，避免拦截宝箱按钮点击
+    await closeAllPopups(page, 'dailyTaskMainPopup');
+    await page.waitForTimeout(400);
+    let chestCount = 0;
+    for (const rewardName of ['reward1', 'reward2', 'reward3', 'reward4', 'reward5']) {
+      const clicked = await page.evaluate(({pl, rn}) => {
+        function findNode(r,n,d){if(!r||d>14)return null;if(r.name===n)return r;for(const c of(r.children||[])){const f=findNode(c,n,d+1);if(f)return f;}return null;}
+        const glist=findNode(window.cc.director.getScene(),'list',0)?._components?.find(c=>c?.constructor?.name==='ScrollPane')?._owner;
+        let groot=glist;while(groot?._parent)groot=groot._parent;
+        const panel=groot?.getChildByPath?.(pl+'.dailyTaskMainPopup');
+        if(!panel?.visible)return false;
+        const rewardBtn=panel.getChild?.(rn);
+        if(rewardBtn && rewardBtn.visible===true && rewardBtn.touchable!==false){
+          groot.inputProcessor?.simulateClick(rewardBtn);
+          return true;
+        }
+        return false;
+      }, {pl: PL, rn: rewardName});
+      if (!clicked) continue;
+
+      await page.waitForTimeout(600);
+      const hasPopup = await page.evaluate((pl) => {
+        function findNode(r,n,d){if(!r||d>14)return null;if(r.name===n)return r;for(const c of(r.children||[])){const f=findNode(c,n,d+1);if(f)return f;}return null;}
+        const glist=findNode(window.cc.director.getScene(),'list',0)?._components?.find(c=>c?.constructor?.name==='ScrollPane')?._owner;
+        let groot=glist;while(groot?._parent)groot=groot._parent;
+        return !!(groot?.getChildByPath?.(pl+'.getRewardPopup')?.visible);
+      }, PL);
+      if (!hasPopup) { console.log(`§2b ${rewardName} 点击无奖励弹窗，跳过`); continue; }
+
+      chestCount++;
+      console.log(`§2b 领取宝箱 ${rewardName}`);
+      await closeAllPopups(page, 'dailyTaskMainPopup');
+      await page.waitForTimeout(400);
+    }
+    // §2b 结束后再清一次，保证 §3 关闭按钮不被遮挡
+    await closeAllPopups(page, 'dailyTaskMainPopup');
+    await page.waitForTimeout(400);
+    if (chestCount > 0) await takeScreenshot(page, 'TC-31-chests-claimed');
+    console.log(`§2b 完成，共领取 ${chestCount} 个宝箱奖励`);
+
     // §3 关闭任务面板（录制确认：popupFrame.btnClose）
     console.log('§3 关闭任务面板...');
     await page.evaluate((pl) => {

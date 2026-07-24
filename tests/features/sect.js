@@ -998,18 +998,30 @@ module.exports = function register(test, getPage, expect) {
     console.log('§7 战斗UI:', battleState);
 
     if(battleState === 'in_battle'){
-      await page.waitForTimeout(1500);
+      // 等 btn_auto 真正出现再点（BLM 加载慢时固定等待会点不到）
+      await page.waitForFunction(()=>{
+        function findNode(r,n,d){if(!r||d>14)return null;if(r.name===n)return r;for(const c of(r.children||[])){const f=findNode(c,n,d+1);if(f)return f;}return null;}
+        const _g=findNode(window.cc.director.getScene(),'list',0)?._components?.find(c=>c?.constructor?.name==='ScrollPane')?._owner;
+        let groot=_g;while(groot?._parent)groot=groot._parent;
+        const blm=groot?.getChildByPath?.('launchScene.viewLayer.battleRootLayer.BattleLayersManager');if(!blm)return false;
+        function deepSearch(node,name,d){if(!node||d>20)return null;if(node.name===name)return node;const n=typeof node.numChildren==='number'?node.numChildren:0;for(let i=0;i<n;i++){const c=node.getChildAt?.(i);if(!c)continue;const f=deepSearch(c,name,d+1);if(f)return f;}return null;}
+        const btn=deepSearch(blm,'btn_auto',0);
+        return !!(btn?.visible);
+      },null,{timeout:10_000}).catch(()=>{});
       const autoR = await page.evaluate(()=>{
-        function findFUI(r,n,d){if(!r||d>20)return null;if(r.name===n)return r;for(const c of(r.children||[])){const f=findFUI(c,n,d+1);if(f)return f;}return null;}
-        const _g=findFUI(window.cc.director.getScene(),'list',0)?._components?.find(c=>c?.constructor?.name==='ScrollPane')?._owner;
+        function findNode(r,n,d){if(!r||d>14)return null;if(r.name===n)return r;for(const c of(r.children||[])){const f=findNode(c,n,d+1);if(f)return f;}return null;}
+        const _g=findNode(window.cc.director.getScene(),'list',0)?._components?.find(c=>c?.constructor?.name==='ScrollPane')?._owner;
         let groot=_g;while(groot?._parent)groot=groot._parent;
         const PFX='launchScene.viewLayer.battleRootLayer.BattleLayersManager';
-        const blm=groot.getChildByPath?.(PFX);if(!blm)return{ok:false};
+        const blm=groot?.getChildByPath?.(PFX);if(!blm)return{ok:false,r:'no BLM'};
+        function deepSearch(node,name,d){if(!node||d>20)return null;if(node.name===name)return node;const n=typeof node.numChildren==='number'?node.numChildren:0;for(let i=0;i<n;i++){const c=node.getChildAt?.(i);if(!c)continue;const f=deepSearch(c,name,d+1);if(f)return f;}return null;}
+        const btn=deepSearch(blm,'btn_auto',0);
+        if(btn?.visible){groot.inputProcessor?.simulateClick(btn);return{ok:true,m:'deepSearch'};}
         const b1=blm.getChildByPath?.('KFZorder10.battle_control.btn_auto');if(b1){groot.inputProcessor?.simulateClick(b1);return{ok:true,m:'KFZ'};}
         const kfz=blm.getChildAt?.(0)?.getChild?.('kFZorder10');
         const b3=kfz?.getChildByPath?.('battle_control.btn_auto')??kfz?.getChild?.('battle_control')?.getChild?.('btn_auto');
         if(b3){groot.inputProcessor?.simulateClick(b3);return{ok:true,m:'kfz'};}
-        return{ok:false};
+        return{ok:false,r:'btn_auto not found'};
       });
       console.log('§7 自动战斗:', JSON.stringify(autoR));
       const cr=await page.evaluate(()=>{const c=window.cc.game?.canvas??document.getElementById('GameCanvas');const r=c?.getBoundingClientRect();return r?{x:r.left+r.width*0.5,y:r.top+r.height*0.5}:null;});

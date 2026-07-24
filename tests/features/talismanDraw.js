@@ -211,6 +211,39 @@ module.exports = function register(test, getPage, expect) {
       expect(draw10Result.viewVisible, '§3 十连抽结果视图 mallOpenBoxView 未显示').toBe(true);
       expect(draw10Result.rewardCount > 0, `§3 十连抽结果 rewardList 无子项（numChildren=${draw10Result.rewardCount}）`).toBe(true);
 
+      // §3b 第二次十连（mallOpenBoxView.btn_yellow2）
+      console.log('§3b 尝试第二次十连...');
+      const btn2Visible = await page.evaluate(() => {
+        function findNode(r, n, d) { if (!r || d > 14) return null; if (r.name === n) return r; for (const c of (r.children || [])) { const f = findNode(c, n, d + 1); if (f) return f; } return null; }
+        const glist = findNode(window.cc.director.getScene(), 'list', 0)?._components?.find(c => c?.constructor?.name === 'ScrollPane')?._owner;
+        let groot = glist; while (groot?._parent) groot = groot._parent;
+        const btn = groot?.getChildByPath?.('launchScene.viewLayer.mallOpenBoxView.btn_yellow2');
+        return !!(btn && btn.visible && btn.touchable !== false);
+      });
+      if (btn2Visible) {
+        await gc(page, `${VL}.mallOpenBoxView.btn_yellow2`);
+        // 先等 rewardList 清零（第二次开箱动画开始），再等重新填充
+        await page.waitForFunction(() => {
+          function findNode(r, n, d) { if (!r || d > 14) return null; if (r.name === n) return r; for (const c of (r.children || [])) { const f = findNode(c, n, d + 1); if (f) return f; } return null; }
+          const glist = findNode(window.cc.director.getScene(), 'list', 0)?._components?.find(c => c?.constructor?.name === 'ScrollPane')?._owner;
+          let groot = glist; while (groot?._parent) groot = groot._parent;
+          const rl = groot?.getChildByPath?.('launchScene.viewLayer.mallOpenBoxView.rewardList');
+          return rl?.numChildren === 0;
+        }, null, { timeout: 4_000 }).catch(() => {}); // 部分实现不清零则跳过
+        await page.waitForFunction(() => {
+          function findNode(r, n, d) { if (!r || d > 14) return null; if (r.name === n) return r; for (const c of (r.children || [])) { const f = findNode(c, n, d + 1); if (f) return f; } return null; }
+          const glist = findNode(window.cc.director.getScene(), 'list', 0)?._components?.find(c => c?.constructor?.name === 'ScrollPane')?._owner;
+          let groot = glist; while (groot?._parent) groot = groot._parent;
+          const rl = groot?.getChildByPath?.('launchScene.viewLayer.mallOpenBoxView.rewardList');
+          return !!(rl && rl.visible && rl.numChildren > 0);
+        }, null, { timeout: 15_000 });
+        await page.waitForTimeout(1500);
+        await takeScreenshot(page, 'TC-18-draw10-2nd');
+        console.log('§3b 第二次十连完成');
+      } else {
+        console.warn('§3b btn_yellow2 不可见，跳过第二次十连');
+      }
+
       // 点 mallOpenBoxView.globalPower.btn_back 返回炼器主界面
       await gc(page, `${VL}.mallOpenBoxView.globalPower.btn_back`);
       await page.waitForFunction(() => {

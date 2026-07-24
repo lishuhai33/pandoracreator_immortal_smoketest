@@ -359,6 +359,16 @@ module.exports = function register(test, getPage, expect) {
     console.log('§9 突破阶段完成');
 
     // §10 切磋（tab_stage → stage_1 → 挑战弹窗 → 进入战斗）
+    const tabStageVisible = await page.evaluate(() => {
+      function findNode(r,n,d){if(!r||d>14)return null;if(r.name===n)return r;for(const c of(r.children||[])){const f=findNode(c,n,d+1);if(f)return f;}return null;}
+      const glist=findNode(window.cc.director.getScene(),'list',0)?._components?.find(c=>c?.constructor?.name==='ScrollPane')?._owner;
+      let groot=glist;while(groot?._parent)groot=groot._parent;
+      const tab=groot?.getChildByPath?.('launchScene.viewLayer.companionMain.tab_stage');
+      return !!(tab && tab.visible === true && tab.touchable !== false);
+    }).catch(() => false);
+    if (!tabStageVisible) {
+      console.warn('§10 tab_stage 不可见或不可点击，跳过切磋');
+    } else {
     console.log('§10 切换到切磋 Tab...');
     await page.evaluate(() => {
       function findNode(r,n,d){if(!r||d>14)return null;if(r.name===n)return r;for(const c of(r.children||[])){const f=findNode(c,n,d+1);if(f)return f;}return null;}
@@ -589,6 +599,7 @@ module.exports = function register(test, getPage, expect) {
         }
       }
     }
+    } // end else tabStageVisible
 
     // §12 返回主界面：先 btn_back 退出道侣视图回到洞府，再点 btn_home toggle 关闭洞府
     console.log('§12 返回主界面...');

@@ -114,7 +114,16 @@ module.exports = function register(test, getPage, expect) {
       console.log(`§${label} 战斗UI: ${battleState}`);
       if (battleState !== 'in_battle') return false;
 
-      await page.waitForTimeout(1500);
+      await page.waitForFunction(()=>{
+        function findNode(r,n,d){if(!r||d>14)return null;if(r.name===n)return r;for(const c of(r.children||[])){const f=findNode(c,n,d+1);if(f)return f;}return null;}
+        const _g=findNode(window.cc.director.getScene(),'list',0)?._components?.find(c=>c?.constructor?.name==='ScrollPane')?._owner;
+        let groot=_g;while(groot?._parent)groot=groot._parent;
+        const blm=groot?.getChildByPath?.('launchScene.viewLayer.battleRootLayer.BattleLayersManager');if(!blm)return false;
+        const b1=blm.getChildByPath?.('KFZorder10.battle_control.btn_auto');if(b1&&b1.visible)return true;
+        const kfz=blm.getChildAt?.(0)?.getChild?.('kFZorder10');
+        const b2=kfz?.getChildByPath?.('battle_control.btn_auto')??kfz?.getChild?.('battle_control')?.getChild?.('btn_auto');
+        return !!(b2&&b2.visible);
+      },null,{timeout:10_000}).catch(()=>{});
       await page.evaluate(()=>{
         function findNode(r,n,d){if(!r||d>14)return null;if(r.name===n)return r;for(const c of(r.children||[])){const f=findNode(c,n,d+1);if(f)return f;}return null;}
         const _g=findNode(window.cc.director.getScene(),'list',0)?._components?.find(c=>c?.constructor?.name==='ScrollPane')?._owner;

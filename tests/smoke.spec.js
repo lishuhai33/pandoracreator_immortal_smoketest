@@ -218,6 +218,16 @@ test.describe('Immotal 冒烟测试', () => {
   registerTalismanDraw(test, getPage, expect);
   // // TC-11: 神游太虚 — 打开神识升级界面、点击升级、验证升级成功弹窗、返回主界面
   // registerShenyouTaixu(test, getPage, expect);
+  // TC-18: 神通 — GM 添加 → 解锁 → 上阵 → 突破 → 切换炼体 → 返回主界面
+  registerMagic(test, getPage, expect);
+  // TC-19: 道侣 — GM 添加 → 解锁 → 上阵 → 传功 → 赠礼 → 突破 → 切磋 → 返回主界面
+  registerCompanion(test, getPage, expect);
+  // TC-20: 宠物 — GM添加 → 布阵 → 养成(升级+洗髓) → 合宠 → 炼宠 → 重置 → 放生 → 返回
+  registerPet(test, getPage, expect);
+  // TC-22: 主线战斗 — 获取当前关卡、开启自动战斗、进入战斗、等结算弹窗、关闭弹窗
+  registerMainStoryBattle(test, getPage, expect);
+  // TC-22: 主线战斗 — 获取当前关卡、开启自动战斗、进入战斗、等结算弹窗、关闭弹窗
+  registerMainStoryBattle(test, getPage, expect);
   // TC-12: 境界修炼 — 单点修炼填满经验条、渡劫到炼气期、长按修炼升到炼气三层
   registerRealmCultivation(test, getPage, expect);
   // TC-GM-REALM: GM 直接设置境界到 Realm_30（调试高境界用例时取消注释）
@@ -232,18 +242,10 @@ test.describe('Immotal 冒烟测试', () => {
   registerBoxOpen(test, getPage, expect);
   // TC-17: 聊天界面 — 打开聊天、发送测试消息、关闭界面
   registerChat(test, getPage, expect);
-  // TC-18: 神通 — GM 添加 → 解锁 → 上阵 → 突破 → 切换炼体 → 返回主界面
-  registerMagic(test, getPage, expect);
   // TC-32: 坐骑 — GM 添加 item_mount_1 x10 → 解锁 → 骑乘 → 升星 → 切换 → 返回
   registerMount(test, getPage, expect);
-  // TC-19: 道侣 — GM 添加 → 解锁 → 上阵 → 传功 → 赠礼 → 突破 → 切磋 → 返回主界面
-  registerCompanion(test, getPage, expect);
-  // TC-20: 宠物 — GM添加 → 布阵 → 养成(升级+洗髓) → 合宠 → 炼宠 → 重置 → 放生 → 返回
-  registerPet(test, getPage, expect);
   // TC-21: 宠物捕捉 — GM加道具 → 捕捉页签 → 免费刷新 → 普通刷新 → 第三葫芦捕捉×2 → 返回
   registerPetCapture(test, getPage, expect);
-  // TC-22: 主线战斗 — 获取当前关卡、开启自动战斗、进入战斗、等结算弹窗、关闭弹窗
-  registerMainStoryBattle(test, getPage, expect);
   // TC-23: 宗门 — 创建→捐献→商店→委托→大厅→挑战→排行→返回
   registerSect(test, getPage, expect);
   // TC-24: 竞技场 — 挑战→商店→奖励→战报→玩家详情→切磋→返回
