@@ -317,6 +317,24 @@ async function gmAddReward(page, params) {
 }
 
 /**
+ * GM 前置批量辅助：串行执行一组 GM 操作，任意一步失败直接 throw。
+ * 每个 item 支持两种格式：
+ *   { tag, num, type }                       → gmAddReward
+ *   { opCode, debugType, jsonParam? }         → gmDispatch
+ */
+async function gmSetup(page, items) {
+  for (const item of items) {
+    let r;
+    if (item.opCode !== undefined) {
+      r = await gmDispatch(page, item.opCode, item.debugType, item.jsonParam ?? {});
+    } else {
+      r = await gmAddReward(page, item);
+    }
+    if (!r.ok) throw new Error(`GM setup 失败: ${JSON.stringify(item)} → ${r.error}`);
+  }
+}
+
+/**
  * GM 工具：直接发送 opCode 数据包（用于 setRealmLv 等非 addRewardItem 类 GM 指令）。
  * opCode:   数值协议号，如 190101
  * debugType: GM 调试类型字符串，如 'setRealmLv'
@@ -690,6 +708,7 @@ module.exports = {
   closeAllPopups,
   gmAddReward,
   gmDispatch,
+  gmSetup,
   getGameCount,
   handleErrView,
   startErrViewWatcher,

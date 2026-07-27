@@ -54,7 +54,7 @@ module.exports = function register(test, getPage, expect) {
     console.log('§1 GM 添加 Magic_5 和 item_magic_upgrade1...');
     const magicResult = await gmAddReward(page, { tag: 'Magic_5', num: 1, type: 'Magic' });
     console.log('添加神通:', JSON.stringify(magicResult));
-    const upgradeResult = await gmAddReward(page, { tag: 'item_magic_upgrade1', num: 300, type: 'Item' });
+    const upgradeResult = await gmAddReward(page, { tag: 'item_magic_upgrade1', num: 9000, type: 'Item' });
     console.log('添加升级道具:', JSON.stringify(upgradeResult));
     expect(magicResult.ok, '§1 GM 添加 Magic_5 失败: ' + JSON.stringify(magicResult)).toBe(true);
     expect(upgradeResult.ok, '§1 GM 添加升级道具失败: ' + JSON.stringify(upgradeResult)).toBe(true);

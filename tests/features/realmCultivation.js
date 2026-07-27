@@ -12,7 +12,7 @@
  * 注：境界入口是主界面底导 btn_realm（text="境界"），不在洞府面板内。
  *     关闭改为再次点 btn_realm（toggle 叉）直接收起境界视图。
  */
-const { gc, closeAllPopups, handleErrView, takeScreenshot, hasUnresolvedErrView } = require('../helpers');
+const { gc, closeAllPopups, handleErrView, takeScreenshot, hasUnresolvedErrView, gmSetup } = require('../helpers');
 
 const PL = 'launchScene.popupLayer';
 const VL = 'launchScene.viewLayer';
@@ -217,6 +217,12 @@ module.exports = function register(test, getPage, expect) {
     const jsErrors = [];
     const onPageError = (err) => jsErrors.push(err.message);
     page.on('pageerror', onPageError);
+
+    // §0 GM 前置：标记主线 1-2 已通关（境界修炼前置条件）
+    await gmSetup(page, [
+      { opCode: 190101, debugType: 'setStageStory', jsonParam: { stageStoryTag: 'Story_1_2' } },
+    ]);
+    console.log('§0 GM 前置完成');
 
     // §1 打开境界视图
     console.log('§1 打开境界视图...');
