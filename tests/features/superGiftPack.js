@@ -220,7 +220,10 @@ module.exports = function register(test, getPage, expect) {
         function findNodeFUI(scope,n,d){if(!scope||d>10)return null;if(scope.name===n)return scope;for(let i=0;i<(scope.numChildren||0);i++){const f=findNodeFUI(scope.getChildAt(i),n,d+1);if(f)return f;}return null;}
         const list=findNodeFUI(popup,listName,0);
         if(!list)return{ok:false,reason:'list not found'};
-        const cell=list.getChildAt(idx);
+        const listCount=list.numItems??list.numChildren??0;
+        if(idx>=listCount)return{ok:false,reason:'idx out of range: '+idx+'/'+listCount};
+        let cell;
+        try { cell=list.getChildAt(idx); } catch(e) { return{ok:false,reason:'getChildAt('+idx+') threw: '+e.message}; }
         if(!cell)return{ok:false,reason:'cell'+idx+' not found'};
         groot.inputProcessor?.simulateClick(cell);
         return{ok:true,cellName:cell.name,ctor:cell.constructor?.name};

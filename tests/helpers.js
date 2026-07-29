@@ -470,17 +470,17 @@ async function recoverToMainView(page, savedAccountId) {
         function findNode(r,n,d){if(!r||d>14)return null;if(r.name===n)return r;for(const c of(r.children||[])){const f=findNode(c,n,d+1);if(f)return f;}return null;}
         const glist=findNode(window.cc.director.getScene(),'list',0)?._components?.find(c=>c?.constructor?.name==='ScrollPane')?._owner;
         if(!glist?.numItems)return false;
-        for(let i=0;i<glist.numItems;i++){if(glist.getChildAt(i)?.getChild?.('name')?.text==='lidongliang1')return true;}
+        for(let i=0;i<glist.numItems;i++){if(glist.getChildAt(i)?.getChild?.('name')?.text==='qa9')return true;}
         return false;
       } catch { return false; }
     }, null, { timeout: 30_000 });
 
-    // 选服 lidongliang1（最多重试 3 次，每次验证是否真的选中）
+    // 选服 qa9（最多重试 3 次，每次验证是否真的选中）
     for (let attempt = 0; attempt < 3; attempt++) {
       await page.evaluate(() => {
         function findNode(r,n,d){if(!r||d>14)return null;if(r.name===n)return r;for(const c of(r.children||[])){const f=findNode(c,n,d+1);if(f)return f;}return null;}
         const glist=findNode(window.cc.director.getScene(),'list',0)?._components?.find(c=>c?.constructor?.name==='ScrollPane')?._owner;
-        for(let i=0;i<(glist?.numItems||0);i++){const item=glist.getChildAt(i);if(item?.getChild?.('name')?.text==='lidongliang1'){item._node.emit('fui_click',item._node);return;}}
+        for(let i=0;i<(glist?.numItems||0);i++){const item=glist.getChildAt(i);if(item?.getChild?.('name')?.text==='qa9'){item._node.emit('fui_click',item._node);return;}}
       });
       await page.waitForTimeout(800);
       const sel = await page.evaluate(() => {
@@ -490,7 +490,7 @@ async function recoverToMainView(page, savedAccountId) {
           return findNode(findNode(sp,'n4',0),'name',0)?._components?.find(c=>c?.constructor?.name==='Label')?.string??null;
         } catch{return null;}
       }).catch(()=>null);
-      if (sel === 'lidongliang1') { console.log('[recoverToMainView] 选服已确认'); break; }
+      if (sel === 'qa9') { console.log('[recoverToMainView] 选服已确认'); break; }
       console.warn(`[recoverToMainView] 选服验证失败(当前=${sel})，重试 attempt=${attempt+1}`);
     }
     await page.waitForTimeout(200);

@@ -61,6 +61,7 @@ const registerWorldBoss        = require('./features/worldBoss');
 const registerSevenDayLogin    = require('./features/sevenDayLogin');
 const registerSuperGiftPack    = require('./features/superGiftPack');
 const registerDailyTask        = require('./features/dailyTask');
+const registerRushTrail        = require('./features/rushTrail');
 
 // ── 共享浏览器实例 ─────────────────────────────────────────────────────────────
 let browser, _page;
@@ -262,5 +263,7 @@ test.describe('Immotal 冒烟测试', () => {
   registerDailyTask(test, getPage, expect);
   // TC-30: 挂机奖励 — 领取挂机奖励 + 快速扫荡
   registerIdleReward(test, getPage, expect);
+  // TC-33: 游历 — 转盘2次→领广告次数用2次→天赋→成就→进度奖励→地图→返回
+  registerRushTrail(test, getPage, expect);
 
 });

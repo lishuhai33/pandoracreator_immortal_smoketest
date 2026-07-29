@@ -32,7 +32,7 @@ const getArg    = (f) => { const i = args.indexOf(f); return i >= 0 ? args[i+1] 
 const hasFlag   = (f) => args.includes(f);
 const ACCOUNT_ID  = getArg('--account');
 const NO_LOGIN    = hasFlag('--no-login');
-const SERVER_NAME = getArg('--server') || 'lidongliang1';
+const SERVER_NAME = getArg('--server') || 'qa9';
 const GAME_URL    = process.env.GAME_URL || 'http://localhost:7456';
 const POLL_MS     = 800;   // 多久拉一次点击记录
 const OUT_DIR     = path.join(__dirname, 'reports');
@@ -690,10 +690,11 @@ async function loginAndEnterGame(page, accountId) {
     // 自己启动浏览器 + 完整登录流程
     browser = await chromium.launch({
       headless: false,
+      devtools: true,
       args: ['--touch-events=enabled'],
     });
     const ctx = await browser.newContext({
-      viewport: { width: 720, height: 1280 },
+      viewport: { width: 720, height: 1000 },
       hasTouch: true,
       userAgent: 'Mozilla/5.0 (Linux; Android 10; Mobile) AppleWebKit/537.36',
     });

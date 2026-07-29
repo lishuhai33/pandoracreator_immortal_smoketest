@@ -68,7 +68,7 @@ module.exports = function register(test, getPage, expect, onAccountReady) {
       const glist = findNode(cc.director.getScene(), 'list', 0)?._components?.find(c => c?.constructor?.name === 'ScrollPane')?._owner;
       if (!glist?.numItems) return false;
       for (let i = 0; i < glist.numItems; i++) {
-        if (glist.getChildAt(i)?.getChild?.('name')?.text === 'lidongliang1') return true;
+        if (glist.getChildAt(i)?.getChild?.('name')?.text === 'qa9') return true;
       }
       return false;
     }, { timeout: 60_000 });
@@ -80,12 +80,12 @@ module.exports = function register(test, getPage, expect, onAccountReady) {
       if (!glist) return { error: 'no glist' };
       for (let i = 0; i < (glist.numItems || 0); i++) {
         const item = glist.getChildAt(i);
-        if (item?.getChild?.('name')?.text === 'lidongliang1') {
+        if (item?.getChild?.('name')?.text === 'qa9') {
           item._node.emit('fui_click', item._node);
           return { found: true, index: i };
         }
       }
-      return { error: 'lidongliang1 not found' };
+      return { error: 'qa9 not found' };
     });
     expect(selectResult.error, `选服失败: ${selectResult.error}`).toBeUndefined();
     console.log('选服结果:', selectResult);
@@ -97,7 +97,7 @@ module.exports = function register(test, getPage, expect, onAccountReady) {
       const serverPanel = findNode(window.cc.director.getScene(), 'serverPanel', 0);
       return findNode(findNode(serverPanel, 'n4', 0), 'name', 0)?._components?.find(c => c?.constructor?.name === 'Label')?.string ?? null;
     });
-    expect(selectedName, `服务器名不符: ${selectedName}`).toBe('lidongliang1');
+    expect(selectedName, `服务器名不符: ${selectedName}`).toBe('qa9');
 
     // 点 START
     await page.evaluate(() => {
